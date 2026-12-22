@@ -60,8 +60,8 @@
                   <span class="art-person"><i></i><b></b></span>
                   <span class="art-floor"></span>
                 </div>
-                <p>Your little corner of the world</p>
-                <span>Start the camera when you're ready</span>
+                <p id="placeholder-title">Your little corner of the world</p>
+                <span id="placeholder-hint">Start the camera when you're ready</span>
               </div>
               <div class="frame-corner frame-corner-tl"></div>
               <div class="frame-corner frame-corner-tr"></div>
@@ -78,15 +78,68 @@
                 <span class="tip-icon" aria-hidden="true">↗</span>
                 <p>Sit back far enough to fit your head and shoulders in frame.</p>
               </div>
-              <button class="button button-primary" id="camera-button" type="button">
-                <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.6-3a1 1 0 0 1 1.5.9v8.2a1 1 0 0 1-1.5.9L15 14M4 7h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /></svg>
-                <span>Start camera</span>
-              </button>
+              <div class="camera-actions">
+                <button class="button button-secondary" id="recalibrate-button" type="button">Recalibrate</button>
+                <button class="button button-secondary" id="record-button" type="button" disabled>Record sample</button>
+                <label class="snooze-control">
+                  <span class="sr-only">Snooze duration</span>
+                  <select id="snooze-duration" aria-label="Snooze duration">
+                    <option value="15">15 minutes</option>
+                    <option value="30">30 minutes</option>
+                    <option value="60">60 minutes</option>
+                  </select>
+                </label>
+                <button class="button button-secondary" id="snooze-button" type="button" disabled>Snooze</button>
+                <button class="button button-primary" id="camera-button" type="button">
+                  <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.6-3a1 1 0 0 1 1.5.9v8.2a1 1 0 0 1-1.5.9L15 14M4 7h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /></svg>
+                  <span>Start camera</span>
+                </button>
+              </div>
             </div>
             <p class="error-message" id="error-message" role="alert" hidden></p>
+            <section class="tracking-panel" id="tracking-panel" aria-live="polite" hidden>
+              <div class="tracking-heading">
+                <div>
+                  <p class="panel-kicker">LIVE TRACKING</p>
+                  <h3 id="tracking-title">Sit comfortably upright</h3>
+                </div>
+                <div class="tracking-heading-actions">
+                  <button class="debug-toggle" id="debug-toggle" type="button" aria-expanded="false" aria-controls="debug-readout">Show debug</button>
+                  <span class="calibration-countdown" id="calibration-countdown" hidden>5</span>
+                </div>
+              </div>
+              <p class="tracking-hint" id="tracking-hint">Hold your natural, comfortable posture while we learn your baseline.</p>
+              <div class="tracking-stats" id="debug-readout" hidden>
+                <div class="tracking-stat"><span>Current score</span><strong id="current-score">—</strong></div>
+                <div class="tracking-stat"><span>Smoothed</span><strong id="smoothed-score">—</strong></div>
+                <div class="tracking-stat"><span>State</span><strong id="posture-state">CALIBRATING</strong></div>
+                <div class="tracking-stat"><span>In this state</span><strong id="state-duration">0s</strong></div>
+              </div>
+              <p class="record-status" id="record-status" role="status" hidden></p>
+            </section>
           </div>
 
           <aside class="side-panel">
+            <section class="side-card pal-card" aria-label="Posture Pal character">
+              <div class="pal-card-heading">
+                <div>
+                  <p class="side-label">YOUR DESK-SIDE FRIEND</p>
+                  <h3>The Pal</h3>
+                </div>
+                <span class="pal-state-label" id="pal-state-label">Happy</span>
+              </div>
+              <div class="pal-stage" id="pal-stage" data-state="happy">
+                <canvas id="pal-canvas" width="128" height="128" role="img" aria-label="Happy pixel-art posture pal"></canvas>
+                <span class="pal-zzz" id="pal-zzz" aria-hidden="true" hidden>z z z</span>
+              </div>
+              <div class="pal-speech" aria-live="polite">
+                <span class="speech-tail" aria-hidden="true"></span>
+                <p id="pal-message">Ready when you are. Let's find a comfy posture.</p>
+              </div>
+              <button class="button button-primary popout-button" id="popout-button" type="button" aria-pressed="false">Keep Pal on top</button>
+              <p class="popout-hint">Floats above your tabs in Chrome or Edge. Enable notifications for nudges while you're elsewhere.</p>
+              <button class="button button-secondary notification-toggle" id="notification-button" type="button" aria-pressed="false">Enable notifications</button>
+            </section>
             <div class="side-card model-card">
               <div class="side-card-heading">
                 <span class="mini-icon mini-icon-coral" aria-hidden="true">

@@ -1,0 +1,17 @@
+{
+  "landmarks": [
+    { "x": 0.5, "y": 0.4, "visibility": 0.98 },
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    { "x": 0.45, "y": 0.48, "visibility": 0.97 },
+    { "x": 0.55, "y": 0.46, "visibility": 0.97 },
+    null,
+    null,
+    { "x": 0.35, "y": 0.55, "visibility": 0.98 },
+    { "x": 0.65, "y": 0.57, "visibility": 0.98 }
+  ]
+}

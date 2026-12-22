@@ -20,6 +20,7 @@ export class PoseTracker {
   private disposed = false;
 
   async initialize(): Promise<void> {
+    if (this.landmarker) return;
     try {
       this.landmarker = await this.createLandmarker("GPU");
     } catch {
