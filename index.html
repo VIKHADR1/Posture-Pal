@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff9ed">
+  <link rel="icon" type="image/svg+xml" href="./pal.svg">
+  <meta name="description" content="Download Posture Pal for Windows. A tiny animated fox spots slouching and reminds you to sit tall. Video stays on your device.">
+  <title>Posture Pal — a little nudge, right on time</title>
+  <script type="module" crossorigin src="./assets/index-CR_zK1Y_.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Cda7Jayf.css">
+</head>
+<body class="download-page">
+  <header>
+    <a href="#" aria-label="Posture Pal home">
+      <img src="./pal.svg" alt="">Posture Pal
+    </a>
+    <nav>
+      <button id="theme-toggle" aria-label="Switch to dark theme" title="Toggle theme"><svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/></svg></button>
+      <button id="guide">How it works</button>
+    </nav>
+  </header>
+  <main>
+    <section class="controls">
+      <h1>Sit tall. <br><em>Feel good.</em></h1>
+      <p class="summary">Meet Pal, a tiny fox who lives on your desktop. When you slouch, he nudges you to sit up straight.</p>
+      <a class="download" href="https://github.com/VIKHADR1/Posture-Pal/releases/download/v0.1.0/PosturePal-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg>
+        Download for Windows
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      </a>
+      <p class="details">Windows 10/11 &middot; x64 &middot; <a href="https://github.com/VIKHADR1/Posture-Pal/releases/tag/v0.1.0">Unsigned beta v0.1.0</a></p>
+      <p class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Camera video stays on your device.</p>
+    </section>
+    <section id="pal-stage" data-state="happy">
+      <p id="pal-message" role="status">Hi, I’m Pal! <span>♥</span></p>
+      <button id="pet" aria-label="Pet Pal" title="Pet Pal"><canvas id="pal-canvas" role="img" aria-label="Happy fox"></canvas></button>
+    </section>
+  </main>
+  <svg class="meadow" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--far)" d="M0 0Q150 0 440 122T1100 91Q1320 -2 1440 5V190H0Z"/>
+    <path fill="var(--near)" d="M0 95C330 14 605 239 979 121Q1240 52 1440 111V190H0Z"/>
+  </svg>
+  <div id="flowers" aria-hidden="true"></div>
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><h2 id="guide-title">How it works</h2><button aria-label="Close">?</button></form>
+    <p><strong>1. Install Posture Pal.</strong> Open the downloaded installer on your Windows PC. This beta is unsigned, so Windows may show a warning.</p>
+    <p><strong>2. Find your posture.</strong> Click Start camera, allow camera access and sit comfortably upright for five seconds. Pal downloads the tracking model over the internet and processes video locally.</p>
+    <p><strong>3. Bring Pal along.</strong> Click Keep Pal on top and drag him anywhere on your screen. He reacts when you slouch and naps when you step away.</p>
+  </dialog>
+</body>
+</html>
