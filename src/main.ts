@@ -1,3 +1,4 @@
+import "./meadow";
 import type {
   NormalizedLandmark,
   PoseLandmarkerResult,
@@ -23,8 +24,6 @@ const video = getElement<HTMLVideoElement>("camera-video");
 const canvas = getElement<HTMLCanvasElement>("pose-overlay");
 const cameraStage = getElement<HTMLDivElement>("camera-stage");
 const placeholder = getElement<HTMLDivElement>("camera-placeholder");
-const placeholderTitle = getElement<HTMLParagraphElement>("placeholder-title");
-const placeholderHint = getElement<HTMLSpanElement>("placeholder-hint");
 const cameraButton = getElement<HTMLButtonElement>("camera-button");
 const recalibrateButton = getElement<HTMLButtonElement>("recalibrate-button");
 const recordButton = getElement<HTMLButtonElement>("record-button");
@@ -48,27 +47,23 @@ const postureStateLabel = getElement<HTMLElement>("posture-state");
 const stateDurationLabel = getElement<HTMLElement>("state-duration");
 const recordStatus = getElement<HTMLParagraphElement>("record-status");
 const palStage = getElement<HTMLDivElement>("pal-stage");
-const palStateLabel = getElement<HTMLSpanElement>("pal-state-label");
 const palMessage = getElement<HTMLParagraphElement>("pal-message");
-const palZzz = getElement<HTMLSpanElement>("pal-zzz");
 const popoutButton = getElement<HTMLButtonElement>("popout-button");
 const themeToggle = getElement<HTMLButtonElement>("theme-toggle");
 const toast = getElement<HTMLDivElement>("toast");
 const tracker = new PoseTracker();
 const pal = new PalRenderer(getElement<HTMLCanvasElement>("pal-canvas"));
 const popout = new PalPictureInPicture((isOpen) => {
-  popoutButton.textContent = isOpen ? "Close floating Pal" : "Keep Pal on top";
+  popoutButton.querySelector("span")!.textContent = isOpen ? "Close floating Pal" : "Keep Pal on top";
   popoutButton.setAttribute("aria-pressed", String(isOpen));
 });
 const calibrationDurationMs = 5_000;
 const sampleRecordingDurationMs = 3_000;
 const nudgeCooldownMs = 5 * 60_000;
 const nudgeMessages = [
-  "Psst, shoulders back!",
-  "Your spine says hi.",
-  "A tiny reset for your shoulders?",
-  "Sit tall-ish. Your future self says thanks.",
-  "Un-hunch, if that feels comfy.",
+  "Sit up straight with me!",
+  "Psst, time to sit tall!",
+  "Can we straighten up a little?",
 ];
 
 let stream: MediaStream | null = null;
@@ -94,6 +89,15 @@ let sampleRecording: {
   frames: Array<{ elapsedMs: number; landmarks: PoseLandmark[] }>;
 } | null = null;
 
+const settings = document.querySelector("dialog")!;
+getElement("settings").onclick = () => settings.showModal();
+getElement("pet").onclick = () => pal.pet();
+for (const button of [recalibrateButton, snoozeButton]) {
+  button.addEventListener("click", () => settings.close());
+}
+video.addEventListener("resize",resizeOverlay);
+window.addEventListener("pagehide", () => popout.close());
+
 cameraButton.addEventListener("click", () => {
   if (sessionMode === "snoozed") {
     void startSession();
@@ -107,6 +111,7 @@ cameraButton.addEventListener("click", () => {
 });
 
 recalibrateButton.addEventListener("click", () => {
+  if (isStarting) return;
   if (!stream) {
     recalibrateOnStart = true;
     void startSession();
@@ -142,6 +147,7 @@ async function startSession(): Promise<void> {
 
   try {
     stream = await openCamera(video);
+    status.hidden = false;
     placeholder.hidden = true;
     cameraStage.classList.add("is-live");
     setStatus("loading", "Loading pose model");
@@ -185,6 +191,7 @@ function beginCalibration(): void {
   calibrationSamples = [];
   stateMachine = null;
   setPalState("happy");
+  setPalMessage("Sit tall for five seconds!");
   trackingPanel.hidden = false;
   countdownLabel.hidden = false;
   countdownLabel.textContent = "5";
@@ -214,6 +221,7 @@ function beginMonitoring(): void {
   postureStateLabel.textContent = currentState;
   stateDurationLabel.textContent = "0s";
   setStatus("live", "Posture tracking");
+  setPalMessage("Looking good!");
   setPalState("happy");
 }
 
@@ -239,6 +247,8 @@ function updateCalibration(
 ): void {
   const metrics = landmarks ? computeMetrics(landmarks) : null;
   if (metrics) calibrationSamples.push(metrics);
+  setPalState(metrics ? "happy" : "sleepy");
+  setPalMessage(metrics ? "Sit tall for five seconds!" : "Where did you go?");
 
   const elapsed = timestamp - calibrationStartedAt;
   const secondsRemaining = Math.max(
@@ -281,10 +291,12 @@ function updateMonitoring(
     currentState = snapshot.state;
     currentStateStartedAt = timestamp;
     setPalForPosture(snapshot.state);
-    if (snapshot.state === "GOOD" && previousState === "SLOUCHING") {
-      setPalMessage("There you go. Keep it comfy, not rigid.");
-    } else if (snapshot.state === "SLEEPY") {
-      setPalMessage("Taking a little break? I'll be right here.");
+    if (snapshot.state === "SLOUCHING") {
+      setPalMessage("Please sit up straight!");
+    } else if (snapshot.state === "GOOD") {
+      setPalMessage(previousState === "SLOUCHING" ? "That's it! Nice work!" : "Welcome back!");
+    } else {
+      setPalMessage("Zzz... I'll be here.");
     }
   }
   postureStateLabel.textContent = snapshot.state;
@@ -307,7 +319,7 @@ function statusText(state: PostureState): string {
     case "GOOD":
       return "Posture looking good";
     case "SLOUCHING":
-      return "Posture check-in";
+      return "Slouch detected";
     case "AWAY":
       return "Looking for you";
     case "SLEEPY":
@@ -347,15 +359,15 @@ function setPalForPosture(state: PostureState): void {
 }
 
 function setPalState(state: PalState): void {
+  if (currentPalState === state) return;
   currentPalState = state;
   palStage.dataset.state = state;
   pal.setState(state);
-  palZzz.hidden = state !== "sleepy" && state !== "snoozed";
-  palStateLabel.textContent = state[0].toUpperCase() + state.slice(1);
   popout.setState(state, palMessage.textContent ?? "");
 }
 
 function setPalMessage(message: string): void {
+  if (palMessage.textContent === message) return;
   palMessage.textContent = message;
   popout.setState(currentPalState, message);
 }
@@ -376,11 +388,12 @@ async function togglePalPopout(): Promise<void> {
       document.documentElement.dataset.theme === "dark" ? "dark" : "light",
     );
   } catch (error) {
-    showToast(
-      error instanceof Error
-        ? error.message
-        : "Could not open the floating Pal window. Try again from this button.",
-    );
+    // Errors from the companion window have a different Error prototype.
+    console.error("Floating Pal failed to open", error);
+    const reason = error && typeof error === "object" && "message" in error
+      ? String(error.message)
+      : String(error ?? "");
+    showToast(reason || "Restart Posture Pal to reconnect the floating window.");
   } finally {
     popoutOpening = false;
     popoutButton.disabled = false;
@@ -448,8 +461,7 @@ function snoozeSession(): void {
   sessionMode = "snoozed";
   sampleRecording = null;
   cameraStage.classList.remove("is-live");
-  placeholderTitle.textContent = "Your Pal is taking a breather";
-  placeholderHint.textContent = "Camera is off while you snooze";
+  status.hidden = true;
   placeholder.hidden = false;
   recordButton.disabled = true;
   snoozeButton.disabled = true;
@@ -467,7 +479,7 @@ function snoozeSession(): void {
   countdownLabel.textContent = `${minutes}m`;
   setStatus("idle", `Snoozed · ${minutes} min`);
   setPalState("snoozed");
-  setPalMessage("Let's take a little breather. I'll be right here.");
+  setPalMessage("Time for a little nap.");
 
   snoozeTimer = window.setTimeout(() => {
     snoozeTimer = undefined;
@@ -557,6 +569,7 @@ function stopSession(): void {
   sessionMode = "idle";
   sampleRecording = null;
   drawSkeleton(canvas, undefined);
+  status.hidden = true;
   cameraStage.classList.remove("is-live");
   placeholder.hidden = false;
   loading.hidden = true;
@@ -564,13 +577,12 @@ function stopSession(): void {
   recordButton.disabled = true;
   snoozeButton.disabled = true;
   recordStatus.hidden = true;
-  placeholderTitle.textContent = "Your little corner of the world";
-  placeholderHint.textContent = "Start the camera when you're ready";
   countdownLabel.hidden = true;
   setPalState("happy");
   cameraButton.innerHTML = `
     <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.6-3a1 1 0 0 1 1.5.9v8.2a1 1 0 0 1-1.5.9L15 14M4 7h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /></svg>
     <span>Start camera</span>`;
+  setPalMessage("Ready when you are!");
   setStatus("idle", "Camera off");
 }
 
@@ -592,9 +604,13 @@ function toggleTheme(): void {
 
 function showToast(message: string): void {
   toast.textContent = message;
-  toast.classList.add("is-visible");
+  if (toast.showPopover) toast.showPopover();
+  else toast.hidden = false;
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toast.classList.remove("is-visible"), 3_600);
+  toastTimer = window.setTimeout(() => {
+    if (toast.hidePopover) toast.hidePopover();
+    else toast.hidden = true;
+  }, 3_600);
 }
 
 window.addEventListener("beforeunload", () => {

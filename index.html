@@ -1,183 +1,51 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f5f4ee" />
-    <meta
-      name="description"
-      content="A gentle, private posture companion. Your camera stays on your device."
-    />
-    <title>Posture Pal — a little nudge, right on time</title>
-  </head>
-  <body>
-    <div id="app">
-      <header class="topbar">
-        <a class="brand" href="/" aria-label="Posture Pal home">
-          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-          <span>posture pal</span>
-        </a>
-        <div class="topbar-right">
-          <span class="privacy-badge"><span class="privacy-dot"></span>100% on-device</span>
-          <button class="icon-button theme-toggle" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle theme">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.1 15.2A8.7 8.7 0 0 1 8.8 3.9 8.7 8.7 0 1 0 20.1 15.2Z" /></svg>
-          </button>
-        </div>
-      </header>
-
-      <main>
-        <section class="intro" aria-labelledby="page-title">
-          <div class="intro-copy">
-            <p class="eyebrow"><span class="eyebrow-line"></span>YOUR DESK-SIDE COMPANION</p>
-            <h1 id="page-title">A little nudge,<br /><em>right on time.</em></h1>
-            <p class="intro-text">Posture Pal quietly keeps an eye on how you sit — so you can keep your mind on what matters.</p>
-          </div>
-          <div class="intro-note">
-            <span class="note-spark" aria-hidden="true">✳</span>
-            <p>No recordings.<br />No accounts. Just you.</p>
-          </div>
-        </section>
-
-        <section class="workspace" aria-label="Camera posture preview">
-          <div class="camera-panel">
-            <div class="panel-topline">
-              <div>
-                <p class="panel-kicker">YOUR VIEW</p>
-                <h2>Find your frame</h2>
-              </div>
-              <span class="live-status" id="live-status" data-state="idle">
-                <span class="status-dot"></span><span id="status-label">Camera off</span>
-              </span>
-            </div>
-
-            <div class="camera-stage" id="camera-stage">
-              <video id="camera-video" autoplay muted playsinline aria-label="Live mirrored camera preview"></video>
-              <canvas id="pose-overlay" aria-hidden="true"></canvas>
-              <div class="camera-placeholder" id="camera-placeholder">
-                <div class="placeholder-art" aria-hidden="true">
-                  <span class="art-sun"></span>
-                  <span class="art-chair"></span>
-                  <span class="art-person"><i></i><b></b></span>
-                  <span class="art-floor"></span>
-                </div>
-                <p id="placeholder-title">Your little corner of the world</p>
-                <span id="placeholder-hint">Start the camera when you're ready</span>
-              </div>
-              <div class="frame-corner frame-corner-tl"></div>
-              <div class="frame-corner frame-corner-tr"></div>
-              <div class="frame-corner frame-corner-bl"></div>
-              <div class="frame-corner frame-corner-br"></div>
-              <div class="camera-loading" id="camera-loading" hidden>
-                <span class="spinner" aria-hidden="true"></span>
-                <span id="loading-label">Warming up your camera…</span>
-              </div>
-            </div>
-
-            <div class="camera-footer">
-              <div class="camera-tip">
-                <span class="tip-icon" aria-hidden="true">↗</span>
-                <p>Sit back far enough to fit your head and shoulders in frame.</p>
-              </div>
-              <div class="camera-actions">
-                <button class="button button-secondary" id="recalibrate-button" type="button">Recalibrate</button>
-                <button class="button button-secondary" id="record-button" type="button" disabled>Record sample</button>
-                <label class="snooze-control">
-                  <span class="sr-only">Snooze duration</span>
-                  <select id="snooze-duration" aria-label="Snooze duration">
-                    <option value="15">15 minutes</option>
-                    <option value="30">30 minutes</option>
-                    <option value="60">60 minutes</option>
-                  </select>
-                </label>
-                <button class="button button-secondary" id="snooze-button" type="button" disabled>Snooze</button>
-                <button class="button button-primary" id="camera-button" type="button">
-                  <svg class="button-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 10l4.6-3a1 1 0 0 1 1.5.9v8.2a1 1 0 0 1-1.5.9L15 14M4 7h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" /></svg>
-                  <span>Start camera</span>
-                </button>
-              </div>
-            </div>
-            <p class="error-message" id="error-message" role="alert" hidden></p>
-            <section class="tracking-panel" id="tracking-panel" aria-live="polite" hidden>
-              <div class="tracking-heading">
-                <div>
-                  <p class="panel-kicker">LIVE TRACKING</p>
-                  <h3 id="tracking-title">Sit comfortably upright</h3>
-                </div>
-                <div class="tracking-heading-actions">
-                  <button class="debug-toggle" id="debug-toggle" type="button" aria-expanded="false" aria-controls="debug-readout">Show debug</button>
-                  <span class="calibration-countdown" id="calibration-countdown" hidden>5</span>
-                </div>
-              </div>
-              <p class="tracking-hint" id="tracking-hint">Hold your natural, comfortable posture while we learn your baseline.</p>
-              <div class="tracking-stats" id="debug-readout" hidden>
-                <div class="tracking-stat"><span>Current score</span><strong id="current-score">—</strong></div>
-                <div class="tracking-stat"><span>Smoothed</span><strong id="smoothed-score">—</strong></div>
-                <div class="tracking-stat"><span>State</span><strong id="posture-state">CALIBRATING</strong></div>
-                <div class="tracking-stat"><span>In this state</span><strong id="state-duration">0s</strong></div>
-              </div>
-              <p class="record-status" id="record-status" role="status" hidden></p>
-            </section>
-          </div>
-
-          <aside class="side-panel">
-            <section class="side-card pal-card" aria-label="Posture Pal character">
-              <div class="pal-card-heading">
-                <div>
-                  <p class="side-label">YOUR DESK-SIDE FRIEND</p>
-                  <h3>The Pal</h3>
-                </div>
-                <span class="pal-state-label" id="pal-state-label">Happy</span>
-              </div>
-              <div class="pal-stage" id="pal-stage" data-state="happy">
-                <canvas id="pal-canvas" width="128" height="128" role="img" aria-label="Happy pixel-art posture pal"></canvas>
-                <span class="pal-zzz" id="pal-zzz" aria-hidden="true" hidden>z z z</span>
-              </div>
-              <div class="pal-speech" aria-live="polite">
-                <span class="speech-tail" aria-hidden="true"></span>
-                <p id="pal-message">Ready when you are. Let's find a comfy posture.</p>
-              </div>
-              <button class="button button-primary popout-button" id="popout-button" type="button" aria-pressed="false">Keep Pal on top</button>
-              <p class="popout-hint">Floats above your tabs in Chrome or Edge. Enable notifications for nudges while you're elsewhere.</p>
-              <button class="button button-secondary notification-toggle" id="notification-button" type="button" aria-pressed="false">Enable notifications</button>
-            </section>
-            <div class="side-card model-card">
-              <div class="side-card-heading">
-                <span class="mini-icon mini-icon-coral" aria-hidden="true">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2" /><circle cx="7" cy="11" r="2" /><circle cx="17" cy="11" r="2" /><circle cx="9" cy="19" r="2" /><circle cx="15" cy="19" r="2" /><path d="m11 7-3 2m5-2 3 2m-7 4 1 6m5-6-1 6M9 11h6" /></svg>
-                </span>
-                <span class="side-label">ON-DEVICE MODEL</span>
-              </div>
-              <h3>Pose Landmarker</h3>
-              <p>Lightweight vision, running right here in your browser.</p>
-              <div class="model-meta"><span>MediaPipe · Lite</span><span class="meta-separator"></span><span>Private by design</span></div>
-            </div>
-
-            <div class="side-card checklist-card">
-              <p class="side-label">A GOOD START</p>
-              <ul>
-                <li><span class="check-ring">1</span><span>Allow camera access</span></li>
-                <li><span class="check-ring">2</span><span>Center your head & shoulders</span></li>
-                <li><span class="check-ring">3</span><span>Get back to your day</span></li>
-              </ul>
-            </div>
-
-            <div class="privacy-card">
-              <span class="privacy-lock" aria-hidden="true">
-                <svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2" /><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3" /></svg>
-              </span>
-              <div><strong>Your video never leaves this device.</strong><p>It isn't saved, uploaded, or shared. Ever.</p></div>
-            </div>
-          </aside>
-        </section>
-
-        <footer class="page-footer">
-          <span>Made for the long-haul workday <span aria-hidden="true">✳</span></span>
-          <span class="footer-divider"></span>
-          <span>Take care of your shoulders, too.</span>
-        </footer>
-      </main>
-      <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    </div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff9ed">
+  <link rel="icon" type="image/svg+xml" href="./pal.svg">
+  <meta name="description" content="Download Posture Pal for Windows. A tiny animated fox spots slouching and reminds you to sit tall. Video stays on your device.">
+  <title>Posture Pal — a little nudge, right on time</title>
+</head>
+<body class="download-page">
+  <header>
+    <a href="#" aria-label="Posture Pal home">
+      <img src="./pal.svg" alt="">Posture Pal
+    </a>
+    <nav>
+      <button id="theme-toggle" aria-label="Switch to dark theme" title="Toggle theme"><svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/></svg></button>
+      <button id="guide">How it works</button>
+    </nav>
+  </header>
+  <main>
+    <section class="controls">
+      <h1>Sit tall. <br><em>Feel good.</em></h1>
+      <p class="summary">Meet Pal, a tiny fox who lives on your desktop. When you slouch, he nudges you to sit up straight.</p>
+      <a class="download" href="https://github.com/VIKHADR1/Posture-Pal/releases/download/v0.1.0/PosturePal-Setup.exe">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2 2h9v9H2zM13 2h9v9h-9zM2 13h9v9H2zM13 13h9v9h-9z"/></svg>
+        Download for Windows
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>
+      </a>
+      <p class="details">Windows 10/11 &middot; x64 &middot; <a href="https://github.com/VIKHADR1/Posture-Pal/releases/tag/v0.1.0">Unsigned beta v0.1.0</a></p>
+      <p class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Camera video stays on your device.</p>
+    </section>
+    <section id="pal-stage" data-state="happy">
+      <p id="pal-message" role="status">Hi, I’m Pal! <span>♥</span></p>
+      <button id="pet" aria-label="Pet Pal" title="Pet Pal"><canvas id="pal-canvas" role="img" aria-label="Happy fox"></canvas></button>
+    </section>
+  </main>
+  <svg class="meadow" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--far)" d="M0 0Q150 0 440 122T1100 91Q1320 -2 1440 5V190H0Z"/>
+    <path fill="var(--near)" d="M0 95C330 14 605 239 979 121Q1240 52 1440 111V190H0Z"/>
+  </svg>
+  <div id="flowers" aria-hidden="true"></div>
+  <dialog aria-labelledby="guide-title">
+    <form method="dialog"><h2 id="guide-title">How it works</h2><button aria-label="Close">?</button></form>
+    <p><strong>1. Install Posture Pal.</strong> Open the downloaded installer on your Windows PC. This beta is unsigned, so Windows may show a warning.</p>
+    <p><strong>2. Find your posture.</strong> Click Start camera, allow camera access and sit comfortably upright for five seconds. Pal downloads the tracking model over the internet and processes video locally.</p>
+    <p><strong>3. Bring Pal along.</strong> Click Keep Pal on top and drag him anywhere on your screen. He reacts when you slouch and naps when you step away.</p>
+  </dialog>
+  <script type="module" src="/src/download.ts"></script>
+</body>
 </html>

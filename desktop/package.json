@@ -1,0 +1,39 @@
+{
+  "name": "posture-pal-desktop",
+  "private": true,
+  "scripts": {
+    "start": "electron main.cjs",
+    "package:win": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "version": "0.1.0",
+  "description": "A little fox that reminds you to sit tall.",
+  "author": "Posture Pal",
+  "main": "main.cjs",
+  "build": {
+    "appId": "PosturePal.Desktop",
+    "productName": "Posture Pal",
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "app/**/*",
+      "pal.ico"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "pal.ico"
+    },
+    "nsis": {
+      "artifactName": "PosturePal-Setup.exe",
+      "oneClick": false,
+      "perMachine": false,
+      "allowElevation": false,
+      "createDesktopShortcut": true
+    }
+  }
+}

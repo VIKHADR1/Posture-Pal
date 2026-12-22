@@ -1,0 +1,25 @@
+#guide {width:auto;padding:0 1.1em;font-size:.92rem}
+.summary {margin-top:2.5dvh;max-width:23em;font-size:clamp(16px,1.52vw,22px);line-height:1.48;color:var(--soft)}
+.download {width:fit-content;background:#256454;color:white;font-size:clamp(16px,1.45vw,21px);letter-spacing:0;font-weight:850;border:2px solid #173f34;box-shadow:0 4px #173f34;border-radius:50px;padding:.87em 1.45em;margin:3.8dvh 0 1.9dvh;transition:transform .15s}
+.download:hover {background:#1e5547;transform:translateY(-2px)}
+.download svg {width:1.15em}
+.download svg:last-child {margin-left:.35em}
+.details {color:var(--soft);font-size:.9rem;margin-bottom:2.3dvh}
+.details a {display:inline;font:inherit;letter-spacing:normal;text-decoration:underline;text-underline-offset:3px}
+.download-page dialog p {font-size:1rem;line-height:1.45}
+@media(max-width:760px) and (orientation:portrait), (max-aspect-ratio:4/5){
+  .summary {margin:1.4dvh auto;font-size:clamp(14px,2dvh,19px)}
+  .download {margin:2dvh auto;font-size:clamp(14px,4vw,18px)}
+  .details {margin-bottom:1.5dvh;font-size:.81rem}
+  .download-page #pet {width:min(30dvh,68vw)}
+}
+@media(max-width:430px){
+  #guide {font-size:.76rem;height:36px;padding:0 .8em}
+  #theme-toggle {width:36px;height:36px}
+  .download-page header a {font-size:18px;gap:5px}
+  .download-page nav {gap:6px}
+}
+@media(orientation:landscape) and (max-height:510px){
+  .summary,.details {font-size:13px}
+  .download {font-size:13px;padding:.65em 1em}
+}

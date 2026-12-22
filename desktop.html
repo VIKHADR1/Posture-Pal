@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#fff9ed">
+  <link rel="icon" type="image/svg+xml" href="./pal.svg">
+  <title>Posture Pal — a little nudge, right on time</title>
+</head>
+<body>
+  <header>
+    <a href="#" aria-label="Posture Pal home">
+      <img src="./pal.svg" alt="">Posture Pal
+    </a>
+    <nav>
+      <button id="theme-toggle" aria-label="Switch to dark theme" title="Toggle theme"><svg viewBox="0 0 24 24"><path d="M21 14A9 9 0 0 1 10 3a8 8 0 0 0 11 11Z"/></svg></button>
+      <button id="settings" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><path d="M9 4 10 2h4l1 2 2 1 2-.2 2 3.5-1.2 2v3.4l1.2 2-2 3.5-2-.2-2 1-1 2h-4l-1-2-2-1-2 .2-2-3.5 1.2-2v-3.4L3 8.3l2-3.5L7 5Z"/><circle cx="12" cy="12" r="3.5"/></svg></button>
+    </nav>
+  </header>
+  <main>
+    <section class="controls">
+      <div id="camera-stage">
+        <div id="camera-placeholder">
+          <h1>Sit tall. <br><em>Feel good.</em></h1>
+          <p>Your little desk buddy spots when you slouch and gently reminds you to sit up straight.</p>
+        </div>
+        <video id="camera-video" autoplay muted playsinline aria-label="Live mirrored camera preview"></video>
+        <canvas id="pose-overlay" aria-hidden="true"></canvas>
+        <span id="live-status" hidden><span id="status-label"></span></span>
+        <div id="camera-loading" hidden><span id="loading-label"></span></div>
+      </div>
+      <section id="tracking-panel" hidden>
+        <strong id="tracking-title"></strong> <b id="calibration-countdown" hidden></b>
+        <p id="tracking-hint"></p>
+      </section>
+      <div class="actions">
+        <button id="camera-button"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="13" height="12" rx="3"/><path d="m15 10 6-4v12l-6-4"/></svg>Start camera</button>
+        <button id="popout-button" aria-pressed="false"><svg viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><rect x="11" y="11" width="8" height="6" rx="1" fill="currentColor"/></svg><span>Keep Pal on top</span></button>
+      </div>
+      <p class="privacy"><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg>Your camera stays on your device.</p>
+      <p id="error-message" role="alert" hidden></p>
+    </section>
+    <section id="pal-stage" data-state="happy">
+      <p id="pal-message" role="status">Hi, I’m Pal! <span>♥</span></p>
+      <button id="pet" aria-label="Pet Pal" title="Pet Pal"><canvas id="pal-canvas" role="img" aria-label="Happy fox"></canvas></button>
+    </section>
+  </main>
+  <svg class="meadow" viewBox="0 0 1440 190" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="var(--far)" d="M0 0Q150 0 440 122T1100 91Q1320 -2 1440 5V190H0Z"/>
+    <path fill="var(--near)" d="M0 95C330 14 605 239 979 121Q1240 52 1440 111V190H0Z"/>
+  </svg>
+  <div id="flowers" aria-hidden="true"></div>
+  <dialog>
+    <form method="dialog"><h2>Settings</h2><button aria-label="Close settings">×</button></form>
+    <button id="notification-button" aria-pressed="false">Enable notifications</button>
+    <div><select id="snooze-duration" aria-label="Snooze duration"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option></select>
+    <button id="snooze-button" disabled>Snooze</button></div>
+    <button id="recalibrate-button">Recalibrate</button>
+    <button id="debug-toggle" aria-expanded="false" aria-controls="debug-readout">Show debug</button>
+    <div id="debug-readout" hidden>
+      Score <strong id="current-score">—</strong> · Smoothed <strong id="smoothed-score">—</strong>
+      <p><strong id="posture-state">Idle</strong> <strong id="state-duration"></strong></p>
+      <button id="record-button" disabled>Record sample</button>
+      <p id="record-status" role="status" hidden></p>
+    </div>
+    <p>Drag the floating fox to move him or click to pet him. Keep Posture Pal open for reminders.</p>
+  </dialog>
+  <div id="toast" popover="manual" role="status"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
